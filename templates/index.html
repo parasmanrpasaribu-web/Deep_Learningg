@@ -1,0 +1,582 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaFlow • Penerjemah ID ↔ EN</title>
+    <style>
+        :root {
+            --bg: #070d19;
+            --surface: #0f172a;
+            --card: #131f35;
+            --card-soft: #182742;
+            --border: #253654;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-strong: #0284c7;
+            --success: #22c55e;
+            --danger: #f87171;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at 20% 0%, #172a4d 0%, var(--bg) 60%);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            border-bottom: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            padding: 14px 24px;
+        }
+        .topbar-inner {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+        }
+        .status-chip {
+            font-size: 0.78rem;
+            color: var(--success);
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .main {
+            flex: 1;
+            max-width: 980px;
+            width: 100%;
+            margin: 28px auto;
+            padding: 0 20px 32px;
+        }
+        .app-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+        .lang-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .lang-active {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+        .lang-pill {
+            font-size: 0.82rem;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+        }
+        .btn-swap {
+            background: var(--card-soft);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-swap:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        @media (max-width: 740px) {
+            .editor-grid { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+        .panel-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .btn-tool {
+            background: var(--card-soft);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 4px 9px;
+            font-size: 0.76rem;
+            cursor: pointer;
+        }
+        .btn-tool:hover {
+            color: var(--text);
+            border-color: var(--accent);
+        }
+        textarea {
+            width: 100%;
+            min-height: 175px;
+            background: transparent;
+            color: var(--text);
+            border: none;
+            resize: vertical;
+            font-size: 1rem;
+            line-height: 1.5;
+            outline: none;
+            font-family: inherit;
+        }
+        .panel-footer {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+        .action-bar {
+            margin-top: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .hint {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #06253b;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 26px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-strong);
+            color: #fff;
+        }
+        .btn-primary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .lstm-box {
+            display: none;
+            margin-top: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+        .lstm-box strong {
+            color: var(--text);
+        }
+        .error-text {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        .history-section {
+            margin-top: 22px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px 24px;
+        }
+        .history-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .history-head h2 {
+            margin: 0;
+            font-size: 1rem;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .history-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .history-item:hover {
+            border-color: var(--accent);
+        }
+        .history-src {
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+        .history-tgt {
+            font-size: 0.95rem;
+            color: var(--text);
+            font-weight: 600;
+        }
+        .history-meta {
+            font-size: 0.75rem;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+        .empty-history {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin: 0;
+        }
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: var(--card-soft);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <span>LinguaFlow Studio</span>
+            </div>
+            <span class="status-chip">● Layanan Aktif</span>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="app-card">
+            <div class="lang-bar">
+                <div class="lang-active">
+                    <span>Penerjemah Teks</span>
+                    <span class="lang-pill" id="directionBadge">{{ cfg.badge }}</span>
+                </div>
+                <button type="button" class="btn-swap" id="swapBtn">⇄ Tukar Bahasa</button>
+            </div>
+
+            <div class="editor-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <label for="sourceText" id="sourceLabel">{{ cfg.label_source }}</label>
+                        <div class="panel-actions">
+                            <button type="button" class="btn-tool" id="pasteBtn">Tempel</button>
+                            <button type="button" class="btn-tool" id="clearBtn">Hapus</button>
+                        </div>
+                    </div>
+                    <textarea id="sourceText" placeholder="Ketik atau tempel teks di sini..."></textarea>
+                    <div class="panel-footer">
+                        <span id="counterInfo">0 karakter • 0 kata</span>
+                        <span>Teks Sumber</span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <label for="targetText" id="targetLabel">{{ cfg.label_target }}</label>
+                        <div class="panel-actions">
+                            <button type="button" class="btn-tool" id="copyBtn">Salin Hasil</button>
+                        </div>
+                    </div>
+                    <textarea id="targetText" readonly placeholder="Hasil terjemahan akan muncul di sini..."></textarea>
+                    <div class="panel-footer">
+                        <span id="engineInfo">Siap menerjemahkan</span>
+                        <span>Hasil Terjemahan</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <span class="hint">Tips: Tekan <strong>Ctrl + Enter</strong> untuk menerjemahkan cepat.</span>
+                <button type="button" class="btn-primary" id="translateBtn">Terjemahkan Teks</button>
+            </div>
+
+            <div class="lstm-box" id="lstmBox">
+                <div><strong>Analisis Urutan LSTM:</strong> <span id="lstmSummary">-</span></div>
+                <div style="margin-top:4px;"><strong>Hidden State Preview:</strong> <span id="lstmHidden">-</span></div>
+            </div>
+        </section>
+
+        <section class="history-section">
+            <div class="history-head">
+                <h2>Riwayat Terjemahan</h2>
+                <button type="button" class="btn-tool" id="clearHistoryBtn">Bersihkan Riwayat</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <p class="empty-history">Belum ada riwayat terjemahan sesi ini.</p>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let currentDirection = "{{ direction }}";
+        const historyItems = [];
+
+        const directionBadge = document.getElementById("directionBadge");
+        const sourceLabel = document.getElementById("sourceLabel");
+        const targetLabel = document.getElementById("targetLabel");
+        const sourceText = document.getElementById("sourceText");
+        const targetText = document.getElementById("targetText");
+        const counterInfo = document.getElementById("counterInfo");
+        const engineInfo = document.getElementById("engineInfo");
+        const translateBtn = document.getElementById("translateBtn");
+        const swapBtn = document.getElementById("swapBtn");
+        const pasteBtn = document.getElementById("pasteBtn");
+        const clearBtn = document.getElementById("clearBtn");
+        const copyBtn = document.getElementById("copyBtn");
+        const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+        const historyList = document.getElementById("historyList");
+        const lstmBox = document.getElementById("lstmBox");
+        const lstmSummary = document.getElementById("lstmSummary");
+        const lstmHidden = document.getElementById("lstmHidden");
+        const toast = document.getElementById("toast");
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 1800);
+        }
+
+        function syncLabels() {
+            if (currentDirection === "id_to_en") {
+                directionBadge.textContent = "Indonesia ➔ Inggris";
+                sourceLabel.textContent = "Bahasa Indonesia";
+                targetLabel.textContent = "Bahasa Inggris";
+            } else {
+                directionBadge.textContent = "Inggris ➔ Indonesia";
+                sourceLabel.textContent = "Bahasa Inggris";
+                targetLabel.textContent = "Bahasa Indonesia";
+            }
+        }
+
+        function updateStats() {
+            const val = sourceText.value;
+            const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+            counterInfo.textContent = `${val.length} karakter • ${words} kata`;
+        }
+
+        function renderHistory() {
+            if (!historyItems.length) {
+                historyList.innerHTML = '<p class="empty-history">Belum ada riwayat terjemahan sesi ini.</p>';
+                return;
+            }
+            historyList.innerHTML = historyItems.map((item, idx) => `
+                <div class="history-item" onclick="loadHistory(${idx})">
+                    <div>
+                        <div class="history-src">${escapeHtml(item.src)}</div>
+                        <div class="history-tgt">${escapeHtml(item.tgt)}</div>
+                    </div>
+                    <span class="history-meta">${item.dirLabel}</span>
+                </div>
+            `).join("");
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        window.loadHistory = function(index) {
+            const item = historyItems[index];
+            if (!item) return;
+            currentDirection = item.direction;
+            syncLabels();
+            sourceText.value = item.src;
+            targetText.value = item.tgt;
+            engineInfo.textContent = `Mesin: ${item.engine}`;
+            updateStats();
+            showToast("Dimuat dari riwayat");
+        };
+
+        async function runTranslate() {
+            const text = sourceText.value.trim();
+            if (!text) {
+                showToast("Masukkan teks terlebih dahulu");
+                sourceText.focus();
+                return;
+            }
+
+            translateBtn.disabled = true;
+            translateBtn.textContent = "Menerjemahkan...";
+            engineInfo.classList.remove("error-text");
+            engineInfo.textContent = "Sedang memproses...";
+
+            try {
+                const res = await fetch("/api/translate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        text: text,
+                        direction: currentDirection
+                    })
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.ok) {
+                    targetText.value = "";
+                    engineInfo.classList.add("error-text");
+                    engineInfo.textContent = data.error || "Terjadi kesalahan";
+                    return;
+                }
+
+                targetText.value = data.translated_text;
+                engineInfo.textContent = `Mesin: ${data.engine}`;
+
+                if (data.lstm && data.lstm.token_count) {
+                    lstmBox.style.display = "block";
+                    lstmSummary.textContent = `${data.lstm.token_count} token | ID: [${data.lstm.tokens.join(", ")}]`;
+                    lstmHidden.textContent = `[${data.lstm.hidden_preview.join(", ")}]`;
+                }
+
+                historyItems.unshift({
+                    src: text,
+                    tgt: data.translated_text,
+                    direction: currentDirection,
+                    dirLabel: currentDirection === "id_to_en" ? "ID → EN" : "EN → ID",
+                    engine: data.engine
+                });
+                if (historyItems.length > 8) historyItems.pop();
+                renderHistory();
+            } catch (err) {
+                engineInfo.classList.add("error-text");
+                engineInfo.textContent = "Koneksi ke server terputus";
+            } finally {
+                translateBtn.disabled = false;
+                translateBtn.textContent = "Terjemahkan Teks";
+            }
+        }
+
+        swapBtn.addEventListener("click", () => {
+            currentDirection = currentDirection === "id_to_en" ? "en_to_id" : "id_to_en";
+            syncLabels();
+            if (targetText.value.trim() && !engineInfo.classList.contains("error-text")) {
+                const prevTarget = targetText.value;
+                targetText.value = sourceText.value;
+                sourceText.value = prevTarget;
+                updateStats();
+            }
+            showToast("Arah bahasa ditukar");
+        });
+
+        pasteBtn.addEventListener("click", async () => {
+            try {
+                const clip = await navigator.clipboard.readText();
+                sourceText.value = clip;
+                updateStats();
+                showToast("Teks ditempel");
+            } catch {
+                showToast("Izinkan akses clipboard atau gunakan Ctrl+V");
+            }
+        });
+
+        clearBtn.addEventListener("click", () => {
+            sourceText.value = "";
+            targetText.value = "";
+            lstmBox.style.display = "none";
+            engineInfo.classList.remove("error-text");
+            engineInfo.textContent = "Siap menerjemahkan";
+            updateStats();
+        });
+
+        copyBtn.addEventListener("click", async () => {
+            if (!targetText.value.trim()) {
+                showToast("Belum ada hasil untuk disalin");
+                return;
+            }
+            await navigator.clipboard.writeText(targetText.value);
+            showToast("Hasil terjemahan disalin");
+        });
+
+        clearHistoryBtn.addEventListener("click", () => {
+            historyItems.length = 0;
+            renderHistory();
+            showToast("Riwayat dibersihkan");
+        });
+
+        sourceText.addEventListener("input", updateStats);
+        sourceText.addEventListener("keydown", (e) => {
+            if (e.ctrlKey && e.key === "Enter") {
+                runTranslate();
+            }
+        });
+        translateBtn.addEventListener("click", runTranslate);
+
+        updateStats();
+    </script>
+</body>
+</html>
